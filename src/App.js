@@ -1,13 +1,10 @@
 import './App.css';
-import React, { useState, useEffect } from 'react';
-import {
-  Title,
-  EmptyState,
-  EmptyStateIcon,
-  EmptyStateBody
-} from '@patternfly/react-core';
+import React, {useEffect, useState} from 'react';
+import {EmptyState, EmptyStateBody, EmptyStateIcon, Title} from '@patternfly/react-core';
 import CubesIcon from '@patternfly/react-icons/dist/esm/icons/cubes-icon';
 import axios from 'axios';
+
+const API_KEY = "2ccb62c7-e632-4b91-bb09-60d8869a2b84";
 
 function filterGames(games) {
     return games.filter(game => game.home_team_score !== game.visitor_team_score);
@@ -30,11 +27,16 @@ function App() {
       const start_date = oneWeekPast.toISOString().split("T")[0];
       const end_date = today.toISOString().split("T")[0];
 
-      const apiEndpoint = `https://www.balldontlie.io/api/v1/games?start_date=${start_date}&end_date=${end_date}&team_ids[]=10`;
+      const apiEndpoint = `https://api.balldontlie.io/v1/games?start_date=${start_date}&end_date=${end_date}&team_ids[]=10`;
 
       console.info("Endpoint: ", apiEndpoint);
 
-      axios.get(apiEndpoint)
+      const config = {
+          headers: {
+              Authorization: API_KEY
+          }
+      };
+      axios.get(apiEndpoint, config)
           .then(res => {
               console.info("Total games found: %d", res.data.data.length);
               const games = sortGames(filterGames(res.data.data));
