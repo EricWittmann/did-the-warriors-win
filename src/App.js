@@ -36,8 +36,10 @@ function App() {
 
       axios.get(apiEndpoint)
           .then(res => {
+              console.info("Total games found: %d", res.data.data.length);
               const games = sortGames(filterGames(res.data.data));
               if (games.length === 0) {
+                  console.info("No games found in timeframe.");
                   setDidWin("dnp");
               } else {
                   const latestGame = games[0];
