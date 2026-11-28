@@ -23,7 +23,12 @@ npm run dev       # dev server with hot reload at http://localhost:5173
 npm test          # tests in watch mode (npm run test:run for a single pass)
 npm run build     # production build into dist/
 npm run preview   # serve the production build locally
+npm run lint      # ESLint
+npm run format    # Prettier (npm run format:check to verify only)
 ```
+
+CI runs `lint`, `format:check`, and the tests before every deploy, so run
+`npm run format` before committing.
 
 `public/games.json` is generated and git-ignored; run `fetch-data` again to
 refresh it.
