@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="68 68 376 376" width="512" height="512">
+  <!-- Full-bleed background so the icon also works as a maskable app icon. -->
+  <rect width="512" height="512" fill="#1D428A"/>
+  <!-- Basketball, kept inside the maskable safe zone (central 80% circle). -->
+  <g transform="translate(256 256)">
+    <circle r="168" fill="#FFC72C"/>
+    <g fill="none" stroke="#1D428A" stroke-width="16" stroke-linecap="round">
+      <circle r="168"/>
+      <line x1="0" y1="-168" x2="0" y2="168"/>
+      <line x1="-168" y1="0" x2="168" y2="0"/>
+      <path d="M -118 -120 C -58 -58 -58 58 -118 120"/>
+      <path d="M 118 -120 C 58 -58 58 58 118 120"/>
+    </g>
+  </g>
+</svg>
