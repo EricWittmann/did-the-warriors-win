@@ -1,10 +1,16 @@
 # Did the Warriors win?
 
 A one-page app that answers the only question that matters: did the Golden State
-Warriors win their most recent game?
+Warriors win their most recent game? It also shows who they played and when and
+where they play next. It never shows scores.
 
-It queries the [balldontlie API](https://www.balldontlie.io/) for Warriors games
-in the last 7 days and reports the result of the latest finished game.
+## How it works
+
+The app itself never calls an external API. A scheduled GitHub workflow runs
+`scripts/fetch-games.js` every 15 minutes, which queries the
+[balldontlie API](https://www.balldontlie.io/) and writes a small
+`games.json` (last game result + next game, no scores) that is published
+alongside the site. The page just loads that file.
 
 ## Development
 
@@ -12,14 +18,21 @@ Built with [Vite](https://vite.dev/), React, and [PatternFly](https://www.patter
 
 ```sh
 npm install
+BALLDONTLIE_API_KEY=<your key> npm run fetch-data   # writes public/games.json
 npm run dev       # dev server with hot reload at http://localhost:5173
 npm test          # tests in watch mode (npm run test:run for a single pass)
 npm run build     # production build into dist/
 npm run preview   # serve the production build locally
 ```
 
+`public/games.json` is generated and git-ignored; run `fetch-data` again to
+refresh it.
+
 ## Deploy
 
-Every push to `main` runs the tests, builds, and publishes to
-https://ericwittmann.github.io/did-the-warriors-win/ via
-`.github/workflows/deploy.yml`. It can also be run manually from the Actions tab.
+`.github/workflows/deploy.yml` runs on every push to `main`, every 15 minutes,
+and on manual dispatch. It runs the tests, fetches fresh game data, builds, and
+publishes to https://ericwittmann.github.io/did-the-warriors-win/. Scheduled
+runs skip deploying when the data hasn't changed.
+
+The API key is read from the `BALLDONTLIE_API_KEY` repository secret.
