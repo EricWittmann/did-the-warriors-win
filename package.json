@@ -7,13 +7,13 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "fetch-data": "node scripts/fetch-games.js",
     "test": "vitest",
     "test:run": "vitest run"
   },
   "dependencies": {
     "@patternfly/react-core": "^6.7.0",
     "@patternfly/react-icons": "^6.7.0",
-    "axios": "^1.21.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

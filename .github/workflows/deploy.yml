@@ -3,6 +3,9 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  schedule:
+    # Refresh game data every 15 minutes.
+    - cron: "*/15 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -12,11 +15,13 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.compare.outputs.changed }}
     steps:
       - uses: actions/checkout@v7
 
@@ -27,14 +32,41 @@ jobs:
 
       - run: npm ci
       - run: npm run test:run
+
+      # The only place the balldontlie API is called. Writes public/games.json.
+      - name: Fetch game data
+        run: npm run fetch-data
+        env:
+          BALLDONTLIE_API_KEY: ${{ secrets.BALLDONTLIE_API_KEY }}
+
+      # On scheduled runs, skip deploying if the data matches what's live.
+      - name: Compare with live data
+        id: compare
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          live=$(curl -fsS "https://ericwittmann.github.io/did-the-warriors-win/games.json" | jq -S 'del(.generatedAt)' || echo "")
+          new=$(jq -S 'del(.generatedAt)' public/games.json)
+          if [ "$live" = "$new" ]; then
+            echo "Game data unchanged; skipping deploy."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - run: npm run build
+        if: steps.compare.outputs.changed == 'true'
 
       - uses: actions/upload-pages-artifact@v5
+        if: steps.compare.outputs.changed == 'true'
         with:
           path: dist
 
   deploy:
     needs: build
+    if: needs.build.outputs.changed == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
