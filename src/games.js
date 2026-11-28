@@ -46,3 +46,6 @@ export function buildState(games, generatedAt = new Date()) {
         nextGame: next ? summarize(next) : null,
     };
 }
+
+// "vs" for home games, "@" for away games. Takes a game summary from buildState.
+export const matchup = game => `${game.home ? "vs" : "@"} ${game.opponent}`;

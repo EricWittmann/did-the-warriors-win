@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { vi } from 'vitest';
-import App, { matchup } from './App';
+import App from './App';
+import { matchup } from './games';
 
 const state = (overrides) => ({
     generatedAt: "2024-03-11T12:00:00.000Z",
