@@ -1,28 +1,28 @@
 .App {
-    margin-top: 150px;
+  margin-top: 150px;
 }
 
 #title {
-    font-size: 24px;
+  font-size: 24px;
 }
 
 .win-result {
-    font-weight: bold;
+  font-weight: bold;
 }
 
 .game-detail {
-    margin-top: 4px;
+  margin-top: 4px;
 }
 
 .game-date {
-    font-style: italic;
-    font-size: 12px;
+  font-style: italic;
+  font-size: 12px;
 }
 
 .next-game {
-    margin-top: 24px;
+  margin-top: 24px;
 }
 
 .next-game-label {
-    font-weight: bold;
+  font-weight: bold;
 }
