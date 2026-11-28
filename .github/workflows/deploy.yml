@@ -4,8 +4,9 @@ on:
   push:
     branches: [main]
   schedule:
-    # Refresh game data every 15 minutes.
-    - cron: '*/15 * * * *'
+    # Refresh game data every 15 minutes, offset from :00/:15/:30/:45,
+    # which GitHub's scheduler often delays or drops under load.
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
 
 permissions:
