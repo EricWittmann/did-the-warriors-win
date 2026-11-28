@@ -10,7 +10,19 @@
     font-weight: bold;
 }
 
+.game-detail {
+    margin-top: 4px;
+}
+
 .game-date {
     font-style: italic;
     font-size: 12px;
+}
+
+.next-game {
+    margin-top: 24px;
+}
+
+.next-game-label {
+    font-weight: bold;
 }
