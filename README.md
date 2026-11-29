@@ -7,7 +7,7 @@ where they play next. It never shows scores.
 ## How it works
 
 The app itself never calls an external API. A scheduled GitHub workflow runs
-`scripts/fetch-games.js` every 15 minutes, which queries the
+`scripts/fetch-games.js` every hour, which queries the
 [balldontlie API](https://www.balldontlie.io/) and writes a small
 `games.json` (last game result + next game, no scores) that is published
 alongside the site. The page just loads that file.
