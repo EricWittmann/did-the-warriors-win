@@ -13,6 +13,7 @@ const state = (overrides) => ({
     datetime: '2024-03-11T03:00:00.000Z',
     home: true,
     opponent: 'Sacramento Kings',
+    season: 2023,
     won: true,
   },
   nextGame: {
@@ -20,6 +21,7 @@ const state = (overrides) => ({
     datetime: '2024-03-13T02:30:00.000Z',
     home: false,
     opponent: 'LA Clippers',
+    season: 2023,
   },
   ...overrides,
 });
@@ -76,11 +78,36 @@ describe('App', () => {
     expect(await screen.findByText('No, they did not. :(')).toBeInTheDocument();
   });
 
-  test('handles no recent or upcoming games', async () => {
+  test('offseason: nothing recent or scheduled', async () => {
     mockLoad(state({ lastGame: null, nextGame: null }));
     render(<App />);
-    expect(await screen.findByText(/didn't play/)).toBeInTheDocument();
+    expect(await screen.findByText(/It's the offseason/)).toBeInTheDocument();
     expect(screen.queryByText(/Next game/)).not.toBeInTheDocument();
+  });
+
+  test('preseason: shows the opener, not last season', async () => {
+    mockLoad(
+      state({
+        lastGame: { ...state().lastGame, season: 2022 },
+        nextGame: { ...state().nextGame, season: 2023 },
+      }),
+    );
+    render(<App />);
+    expect(
+      await screen.findByText('No games yet this season.'),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/@ LA Clippers/)).toBeInTheDocument();
+    expect(screen.queryByText(/Sacramento Kings/)).not.toBeInTheDocument();
+  });
+
+  test('nothing scheduled: answers and says so without guessing why', async () => {
+    mockLoad(state({ nextGame: null }));
+    render(<App />);
+    expect(await screen.findByText('Yes, they did!')).toBeInTheDocument();
+    expect(screen.getByText(/vs Sacramento Kings/)).toBeInTheDocument();
+    expect(
+      screen.getByText('No upcoming games scheduled.'),
+    ).toBeInTheDocument();
   });
 
   test('notes when showing stale cached results', async () => {
