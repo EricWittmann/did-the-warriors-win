@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { EmptyState, EmptyStateBody } from '@patternfly/react-core';
 import { matchup } from './games';
 import { loadState } from './api';
+import { formatAsOf, formatGameDate, formatTipOff } from './format';
 import BasketballBallIcon from '@patternfly/react-icons/dist/esm/icons/basketball-ball-icon';
 
 const MESSAGES = {
@@ -12,29 +13,6 @@ const MESSAGES = {
   dnp: "They didn't play in the last week. ¯\\_(ツ)_/¯",
   error: "Couldn't find out right now. Try again later.",
 };
-
-function formatGameDate(dateString) {
-  // `date` is a plain YYYY-MM-DD (the local game date); parse without UTC shifting.
-  const [y, m, d] = dateString.split('-').map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString(undefined, {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-  });
-}
-
-function formatTipOff(game) {
-  if (!game.datetime) {
-    return formatGameDate(game.date);
-  }
-  return new Date(game.datetime).toLocaleString(undefined, {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-  });
-}
 
 function App() {
   const [state, setState] = useState(null);
@@ -101,12 +79,7 @@ function App() {
             {stale && (
               <div className="stale-note">
                 Couldn't refresh; showing results as of{' '}
-                {new Date(state.generatedAt).toLocaleString(undefined, {
-                  weekday: 'short',
-                  hour: 'numeric',
-                  minute: '2-digit',
-                })}
-                .
+                {formatAsOf(state.generatedAt)}.
               </div>
             )}
           </div>
