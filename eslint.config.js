@@ -26,7 +26,7 @@ export default defineConfig([
     },
   },
   {
-    files: ['scripts/**/*.js', '*.config.js'],
+    files: ['*.config.js', 'purge-css-plugin.js'],
     extends: [js.configs.recommended],
     languageOptions: { globals: globals.node },
   },
