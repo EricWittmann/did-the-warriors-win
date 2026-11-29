@@ -27,8 +27,11 @@ npm run lint      # ESLint
 npm run format    # Prettier (npm run format:check to verify only)
 ```
 
-CI runs `lint`, `format:check`, and the tests before every deploy, so run
-`npm run format` before committing.
+CI (`.github/workflows/ci.yml`) runs `lint`, `format:check`, the tests, and a
+build on every pull request; the deploy workflow runs the same checks before
+publishing. Run `npm run format` before committing.
+
+Dependabot opens weekly PRs for npm and GitHub Actions updates.
 
 `public/games.json` is generated and git-ignored; run `fetch-data` again to
 refresh it.
