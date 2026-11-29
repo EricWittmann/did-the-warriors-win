@@ -4,10 +4,13 @@ import { decodeKey } from './apiKey';
 // Injected (encoded) at build time from BALLDONTLIE_API_KEY; see vite.config.js.
 const API_KEY = decodeKey(import.meta.env.VITE_API_KEY_ENCODED);
 
-const LOOKBACK_DAYS = 7;
+// Long enough to span the All-Star break, so the page can always answer with
+// the last game during the season. At ~3.5 games/week this stays well under
+// the 100-per-page limit.
+const LOOKBACK_DAYS = 60;
 const LOOKAHEAD_DAYS = 21;
 
-export const CACHE_KEY = 'did-the-warriors-win:state:v1';
+export const CACHE_KEY = 'did-the-warriors-win:state:v2';
 // The API key is limited to 5 requests/minute shared by all visitors, so each
 // browser reuses its last answer for a few minutes.
 export const CACHE_TTL_MS = 10 * 60 * 1000;

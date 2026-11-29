@@ -1,5 +1,6 @@
 import {
   buildState,
+  outcome,
   findLatestFinishedGame,
   findNextGame,
   warriorsWon,
@@ -15,6 +16,7 @@ const game = (overrides) => ({
   status: 'Final',
   status_state: 'final',
   postponed: false,
+  season: 2023,
   home_team: WARRIORS,
   visitor_team: KINGS,
   home_team_score: 110,
@@ -103,6 +105,7 @@ describe('buildState', () => {
         datetime: '2024-03-11T03:00:00.000Z',
         home: true,
         opponent: 'Sacramento Kings',
+        season: 2023,
         won: true,
       },
       nextGame: {
@@ -110,6 +113,7 @@ describe('buildState', () => {
         datetime: '2024-03-13T02:30:00.000Z',
         home: false,
         opponent: 'LA Clippers',
+        season: 2023,
       },
     });
   });
@@ -129,5 +133,33 @@ describe('buildState', () => {
       lastGame: null,
       nextGame: null,
     });
+  });
+});
+
+describe('outcome', () => {
+  const last = (won, season = 2026) => ({ won, season });
+  const next = (season = 2026) => ({ season });
+
+  test('win or loss when there is a recent game', () => {
+    expect(outcome({ lastGame: last(true), nextGame: next() })).toBe('yes');
+    expect(outcome({ lastGame: last(false), nextGame: next() })).toBe('no');
+  });
+
+  test('still answers when nothing is scheduled (e.g. between playoff rounds)', () => {
+    expect(outcome({ lastGame: last(true), nextGame: null })).toBe('yes');
+  });
+
+  test('preseason when the next game is in a new season', () => {
+    expect(outcome({ lastGame: last(true, 2025), nextGame: next(2026) })).toBe(
+      'preseason',
+    );
+  });
+
+  test('preseason when a game is coming up but none were played recently', () => {
+    expect(outcome({ lastGame: null, nextGame: next() })).toBe('preseason');
+  });
+
+  test('offseason when nothing recent or scheduled', () => {
+    expect(outcome({ lastGame: null, nextGame: null })).toBe('offseason');
   });
 });

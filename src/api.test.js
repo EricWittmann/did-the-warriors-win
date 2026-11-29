@@ -88,7 +88,7 @@ describe('loadState', () => {
     // 05:00 UTC on Mar 11 is still the evening of Mar 10 in Los Angeles.
     await loadState({ now: new Date('2024-03-11T05:00:00.000Z') });
     const params = new URL(fetch.mock.calls[0][0]).searchParams;
-    expect(params.get('start_date')).toBe('2024-03-03');
+    expect(params.get('start_date')).toBe('2024-01-10');
     expect(params.get('end_date')).toBe('2024-03-31');
   });
 });
