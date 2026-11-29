@@ -6,19 +6,28 @@ where they play next. It never shows scores.
 
 ## How it works
 
-The app itself never calls an external API. A scheduled GitHub workflow runs
-`scripts/fetch-games.js` every hour, which queries the
-[balldontlie API](https://www.balldontlie.io/) and writes a small
-`games.json` (last game result + next game, no scores) that is published
-alongside the site. The page just loads that file.
+The app calls the [balldontlie API](https://www.balldontlie.io/) from the
+browser when the page loads. It keeps only a small summary of the result
+(last game result and next game, no scores) in `localStorage` for 10 minutes,
+to stay under the API's 5 requests/minute limit. If the API call fails, it
+shows the last cached result with a note.
+
+The API key is injected at build time from `BALLDONTLIE_API_KEY` and lightly
+encoded in the bundle. **That is obfuscation, not security:** the key is
+visible to anyone who inspects the site's network requests.
 
 ## Development
 
 Built with [Vite](https://vite.dev/), React, and [PatternFly](https://www.patternfly.org/).
 
+Put your API key in a git-ignored `.env.local` file:
+
+```sh
+echo "BALLDONTLIE_API_KEY=<your key>" > .env.local
+```
+
 ```sh
 npm install
-BALLDONTLIE_API_KEY=<your key> npm run fetch-data   # writes public/games.json
 npm run dev       # dev server with hot reload at http://localhost:5173
 npm test          # tests in watch mode (npm run test:run for a single pass)
 npm run build     # production build into dist/
@@ -33,17 +42,13 @@ publishing. Run `npm run format` before committing.
 
 Dependabot opens weekly PRs for npm and GitHub Actions updates. Minor and
 patch updates auto-merge once CI passes (`dependabot-auto-merge.yml`); major
-updates need manual review. Auto-merged changes are deployed by the next
-hourly scheduled run.
-
-`public/games.json` is generated and git-ignored; run `fetch-data` again to
-refresh it.
+updates need manual review.
 
 ## Deploy
 
-`.github/workflows/deploy.yml` runs on every push to `main`, hourly on the half hour,
-and on manual dispatch. It runs the tests, fetches fresh game data, builds, and
-publishes to https://ericwittmann.github.io/did-the-warriors-win/. Scheduled
-runs skip deploying when the data hasn't changed.
-
-The API key is read from the `BALLDONTLIE_API_KEY` repository secret.
+`.github/workflows/deploy.yml` builds and publishes to
+https://ericwittmann.github.io/did-the-warriors-win/ on every push to `main`
+and on manual dispatch, reading the API key from the `BALLDONTLIE_API_KEY`
+repository secret. A daily scheduled run deploys any merges that didn't trigger
+a push run (such as Dependabot auto-merges); it skips deploying when the live
+site is already up to date.

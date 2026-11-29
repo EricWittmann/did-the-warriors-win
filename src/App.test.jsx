@@ -2,6 +2,9 @@ import { render, screen } from '@testing-library/react';
 import { vi } from 'vitest';
 import App from './App';
 import { matchup } from './games';
+import { loadState } from './api';
+
+vi.mock('./api', () => ({ loadState: vi.fn() }));
 
 const state = (overrides) => ({
   generatedAt: '2024-03-11T12:00:00.000Z',
@@ -21,17 +24,8 @@ const state = (overrides) => ({
   ...overrides,
 });
 
-const mockFetch = (body, ok = true) =>
-  vi.stubGlobal(
-    'fetch',
-    vi.fn().mockResolvedValue({
-      ok,
-      status: ok ? 200 : 404,
-      json: () => Promise.resolve(body),
-    }),
-  );
-
-afterEach(() => vi.unstubAllGlobals());
+const mockLoad = (s, stale = false) =>
+  loadState.mockResolvedValue({ state: s, stale });
 
 describe('matchup', () => {
   test('home game', () =>
@@ -45,39 +39,38 @@ describe('matchup', () => {
 });
 
 describe('App', () => {
-  test('loads games.json, not the API', async () => {
-    mockFetch(state());
-    render(<App />);
-    await screen.findByText('Yes, they did!');
-    const url = fetch.mock.calls[0][0];
-    expect(url).toMatch(/games\.json$/);
-    expect(url).not.toMatch(/balldontlie/);
-  });
-
   test('shows the last result, opponent, and next game', async () => {
-    mockFetch(state());
+    mockLoad(state());
     render(<App />);
     expect(await screen.findByText('Yes, they did!')).toBeInTheDocument();
     expect(screen.getByText(/vs Sacramento Kings/)).toBeInTheDocument();
     expect(screen.getByText(/@ LA Clippers/)).toBeInTheDocument();
+    expect(screen.queryByText(/Couldn't refresh/)).not.toBeInTheDocument();
   });
 
   test('shows a loss', async () => {
-    mockFetch(state({ lastGame: { ...state().lastGame, won: false } }));
+    mockLoad(state({ lastGame: { ...state().lastGame, won: false } }));
     render(<App />);
     expect(await screen.findByText('No, they did not. :(')).toBeInTheDocument();
   });
 
   test('handles no recent or upcoming games', async () => {
-    mockFetch(state({ lastGame: null, nextGame: null }));
+    mockLoad(state({ lastGame: null, nextGame: null }));
     render(<App />);
     expect(await screen.findByText(/didn't play/)).toBeInTheDocument();
     expect(screen.queryByText(/Next game/)).not.toBeInTheDocument();
   });
 
-  test('shows an error message when games.json is missing', async () => {
+  test('notes when showing stale cached results', async () => {
+    mockLoad(state(), true);
+    render(<App />);
+    expect(await screen.findByText(/Couldn't refresh/)).toBeInTheDocument();
+    expect(screen.getByText('Yes, they did!')).toBeInTheDocument();
+  });
+
+  test('shows an error message when nothing can be loaded', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    mockFetch(null, false);
+    loadState.mockRejectedValue(new Error('boom'));
     render(<App />);
     expect(await screen.findByText(/Couldn't find out/)).toBeInTheDocument();
   });
