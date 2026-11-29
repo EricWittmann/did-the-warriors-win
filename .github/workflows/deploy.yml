@@ -4,8 +4,9 @@ on:
   push:
     branches: [main]
   schedule:
-    # Refresh game data hourly, on the half hour.
-    - cron: '30 * * * *'
+    # Daily catch-up: deploys merges made by GITHUB_TOKEN (e.g. Dependabot
+    # auto-merge), which don't trigger a push run.
+    - cron: '30 12 * * *'
   workflow_dispatch:
 
 permissions:
@@ -35,18 +36,10 @@ jobs:
       - run: npm run format:check
       - run: npm run test:run
 
-      # The only place the balldontlie API is called. Writes public/games.json.
-      - name: Fetch game data
-        run: npm run fetch-data
-        env:
-          BALLDONTLIE_API_KEY: ${{ secrets.BALLDONTLIE_API_KEY }}
-
       # Publish the commit so scheduled runs can tell whether the code changed.
       - run: echo "$GITHUB_SHA" > public/version.txt
 
-      # On scheduled runs, skip deploying if both the data and the code match
-      # what's live. (Merges made by GITHUB_TOKEN, e.g. Dependabot auto-merge,
-      # don't trigger a push run, so this is where they get deployed.)
+      # On scheduled runs, skip deploying if the live site is already this commit.
       - name: Compare with live site
         id: compare
         run: |
@@ -54,19 +47,19 @@ jobs:
             echo "changed=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          site="https://ericwittmann.github.io/did-the-warriors-win"
-          live_version=$(curl -fsS "$site/version.txt" || echo "")
-          live=$(curl -fsS "$site/games.json" | jq -S 'del(.generatedAt)' || echo "")
-          new=$(jq -S 'del(.generatedAt)' public/games.json)
-          if [ "$live_version" = "$GITHUB_SHA" ] && [ "$live" = "$new" ]; then
-            echo "Code and game data unchanged; skipping deploy."
+          live_version=$(curl -fsS "https://ericwittmann.github.io/did-the-warriors-win/version.txt" || echo "")
+          if [ "$live_version" = "$GITHUB_SHA" ]; then
+            echo "Live site is already $GITHUB_SHA; skipping deploy."
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
+      # The API key is baked (lightly encoded) into the bundle at build time.
       - run: npm run build
         if: steps.compare.outputs.changed == 'true'
+        env:
+          BALLDONTLIE_API_KEY: ${{ secrets.BALLDONTLIE_API_KEY }}
 
       - uses: actions/upload-pages-artifact@v5
         if: steps.compare.outputs.changed == 'true'

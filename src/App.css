@@ -26,3 +26,9 @@
 .next-game-label {
   font-weight: bold;
 }
+
+.stale-note {
+  margin-top: 24px;
+  font-size: 12px;
+  font-style: italic;
+}
