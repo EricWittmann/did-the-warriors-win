@@ -1,6 +1,5 @@
-// Pure game-selection logic, shared by the data-fetch script (Node) and the app.
-// Turns raw balldontlie games into the small app state published as games.json.
-// The state intentionally contains no scores.
+// Pure game-selection logic. Turns raw balldontlie games into the small app
+// state that is displayed and cached. The state intentionally contains no scores.
 
 export const WARRIORS_ID = 10;
 
