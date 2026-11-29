@@ -77,7 +77,7 @@ function App() {
         icon={BasketballBallIcon}
       >
         <EmptyStateBody>
-          <div aria-live="polite">
+          <div aria-live="polite" data-testid="result-live-region">
             <div className="win-result">{MESSAGES[result]}</div>
           </div>
           {lastGame && (
@@ -96,17 +96,20 @@ function App() {
               <span className="game-date"> ({formatTipOff(nextGame)})</span>
             </div>
           )}
-          {stale && (
-            <div className="stale-note">
-              Couldn't refresh; showing results as of{' '}
-              {new Date(state.generatedAt).toLocaleString(undefined, {
-                weekday: 'short',
-                hour: 'numeric',
-                minute: '2-digit',
-              })}
-              .
-            </div>
-          )}
+          {/* Always rendered so the note is announced when it appears. */}
+          <div aria-live="polite" data-testid="stale-live-region">
+            {stale && (
+              <div className="stale-note">
+                Couldn't refresh; showing results as of{' '}
+                {new Date(state.generatedAt).toLocaleString(undefined, {
+                  weekday: 'short',
+                  hour: 'numeric',
+                  minute: '2-digit',
+                })}
+                .
+              </div>
+            )}
+          </div>
         </EmptyStateBody>
       </EmptyState>
     </div>

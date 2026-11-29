@@ -39,6 +39,28 @@ describe('matchup', () => {
 });
 
 describe('App', () => {
+  test('announces the result via a live region present before loading', async () => {
+    mockLoad(state());
+    render(<App />);
+    // The region must exist (with the "checking" text) before the result
+    // arrives, or screen readers won't announce the change.
+    const region = screen.getByTestId('result-live-region');
+    expect(region).toHaveAttribute('aria-live', 'polite');
+    expect(region).toHaveTextContent('Hang on, checking...');
+    expect(await screen.findByText('Yes, they did!')).toBeInTheDocument();
+    expect(region).toHaveTextContent('Yes, they did!');
+  });
+
+  test('announces the stale-data note via a live region', async () => {
+    mockLoad(state(), true);
+    render(<App />);
+    const region = screen.getByTestId('stale-live-region');
+    expect(region).toHaveAttribute('aria-live', 'polite');
+    expect(region).toBeEmptyDOMElement();
+    await screen.findByText(/Couldn't refresh/);
+    expect(region).toHaveTextContent(/Couldn't refresh/);
+  });
+
   test('shows the last result, opponent, and next game', async () => {
     mockLoad(state());
     render(<App />);
