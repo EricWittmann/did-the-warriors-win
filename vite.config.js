@@ -1,6 +1,7 @@
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import { encodeKey } from './src/apiKey.js';
+import purgeUnusedCss from './purge-css-plugin.js';
 
 export default defineConfig(({ command, mode }) => {
   // BALLDONTLIE_API_KEY comes from the environment (repo secret in CI) or a
@@ -14,7 +15,7 @@ export default defineConfig(({ command, mode }) => {
   }
 
   return {
-    plugins: [react()],
+    plugins: [react(), purgeUnusedCss()],
     // GitHub Pages serves the site from /did-the-warriors-win/; dev server uses /.
     base: command === 'build' ? '/did-the-warriors-win/' : '/',
     define: {
