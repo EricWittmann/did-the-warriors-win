@@ -81,7 +81,7 @@ function App() {
         icon={BasketballBallIcon}
       >
         <EmptyStateBody>
-          <div aria-live='polite'>
+          <div aria-live="polite">
             <div className="win-result">{MESSAGES[result]}</div>
           </div>
           {lastGame && (
