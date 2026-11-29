@@ -31,7 +31,10 @@ CI (`.github/workflows/ci.yml`) runs `lint`, `format:check`, the tests, and a
 build on every pull request; the deploy workflow runs the same checks before
 publishing. Run `npm run format` before committing.
 
-Dependabot opens weekly PRs for npm and GitHub Actions updates.
+Dependabot opens weekly PRs for npm and GitHub Actions updates. Minor and
+patch updates auto-merge once CI passes (`dependabot-auto-merge.yml`); major
+updates need manual review. Auto-merged changes are deployed by the next
+hourly scheduled run.
 
 `public/games.json` is generated and git-ignored; run `fetch-data` again to
 refresh it.
