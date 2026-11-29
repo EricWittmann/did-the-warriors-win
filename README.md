@@ -35,7 +35,7 @@ refresh it.
 
 ## Deploy
 
-`.github/workflows/deploy.yml` runs on every push to `main`, every 15 minutes,
+`.github/workflows/deploy.yml` runs on every push to `main`, hourly on the half hour,
 and on manual dispatch. It runs the tests, fetches fresh game data, builds, and
 publishes to https://ericwittmann.github.io/did-the-warriors-win/. Scheduled
 runs skip deploying when the data hasn't changed.
